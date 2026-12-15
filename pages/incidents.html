@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Alerts, Overstays &amp; Incidents — BikeVault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <link rel="stylesheet" href="../assets/css/base.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/pages.css" />
+</head>
+<body data-page="incidents" data-title="Alerts, Overstays &amp; Incidents" data-breadcrumb="Security &amp; Alerts">
+  <div id="app-shell" class="app-shell">
+    <div class="main-wrapper">
+      <main class="page-content">
+        <div class="page-header">
+          <div class="page-header-copy">
+            <h1>Overstay Monitoring, Incidents &amp; Alerts</h1>
+            <p>Monitor overnight overstaying vehicles, lost QR pass reports, unauthorized vehicle incidents, and campus notifications.</p>
+          </div>
+          <div class="page-header-actions">
+            <button type="button" class="btn btn-secondary" id="btn-export-incidents-csv">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export CSV
+            </button>
+            <button type="button" class="btn btn-primary" id="btn-open-incident">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Log Security Incident
+            </button>
+          </div>
+        </div>
+
+        <!-- Security & Overstay KPI Summary -->
+        <section class="grid-4" aria-label="Security and alert summary">
+          <article class="kpi-card">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Active Overstays</div>
+                <div class="kpi-value text-warning" id="inc-kpi-overstay">1</div>
+              </div>
+              <div class="kpi-icon warning">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+            </div>
+            <div class="kpi-meta"><span>Curfew &gt; 12h monitor</span><span class="badge badge-warning">Tracked</span></div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Lost QR Pass Reports</div>
+                <div class="kpi-value" id="inc-kpi-lost">1</div>
+              </div>
+              <div class="kpi-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+              </div>
+            </div>
+            <div class="kpi-meta"><span>Rider pass recovery</span><span>Verified ID</span></div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Unauthorized Vehicles</div>
+                <div class="kpi-value text-danger" id="inc-kpi-unauth">1</div>
+              </div>
+              <div class="kpi-icon danger">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </div>
+            </div>
+            <div class="kpi-meta"><span>Walkway / unregistered</span><span>Security log</span></div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Open / Investigating</div>
+                <div class="kpi-value" id="inc-kpi-open">2</div>
+              </div>
+              <div class="kpi-icon success">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              </div>
+            </div>
+            <div class="kpi-meta"><span id="inc-kpi-resolved">2 Resolved</span><span class="badge badge-navy">Audit Ready</span></div>
+          </article>
+        </section>
+
+        <!-- Overstay Monitoring + Notification Management -->
+        <section class="grid-2">
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <h2 class="card-title">Live Overstay Monitoring</h2>
+                <span class="card-subtitle">Active vehicles exceeding campus parking curfew (&gt;12 hours)</span>
+              </div>
+              <a href="garage-zones.html" class="btn btn-soft btn-sm">Inspect Map</a>
+            </div>
+            <div class="card-body" id="inc-overstay-monitor" style="display:flex;flex-direction:column;gap:10px;"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <h2 class="card-title">Notification Management</h2>
+                <span class="card-subtitle">Manage system alerts, unread notifications &amp; broadcast notices</span>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-soft btn-sm" id="btn-broadcast-alert">+ Broadcast Alert</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-inc-mark-all-read">Mark All Read</button>
+              </div>
+            </div>
+            <div class="card-body" id="inc-notifications-manager" style="display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;"></div>
+          </article>
+        </section>
+
+        <!-- Incidents Table -->
+        <article class="card">
+          <div class="card-header">
+            <div class="table-toolbar" style="width:100%;">
+              <div class="table-filters">
+                <div class="tab-bar" id="inc-status-tabs">
+                  <button type="button" class="tab-btn active" data-inc-status="all">All Reports</button>
+                  <button type="button" class="tab-btn" data-inc-status="Open">Open</button>
+                  <button type="button" class="tab-btn" data-inc-status="Investigating">Investigating</button>
+                  <button type="button" class="tab-btn" data-inc-status="Resolved">Resolved</button>
+                </div>
+                <select id="inc-category-filter" class="form-select form-select-sm" style="width:auto;" aria-label="Filter by incident category">
+                  <option value="all">All Categories</option>
+                  <option value="Overnight Overstay">Overnight Overstay</option>
+                  <option value="Lost Digital Pass / Device">Lost QR Pass</option>
+                  <option value="Unauthorized Walkway Parking">Unauthorized Vehicle</option>
+                  <option value="Duplicate Check-In Blocked">Duplicate Check-In</option>
+                </select>
+              </div>
+
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <input type="date" id="inc-date-from" class="form-control form-control-sm" style="width:auto;" aria-label="Filter from date" />
+                <span class="fs-xs text-muted">to</span>
+                <input type="date" id="inc-date-to" class="form-control form-control-sm" style="width:auto;" aria-label="Filter to date" />
+                <div class="input-with-icon" style="width:200px;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <input type="search" id="inc-search-input" class="form-control form-control-sm" placeholder="Search incident..." />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Incident ID</th>
+                  <th>Type &amp; Severity</th>
+                  <th>Vehicle &amp; Rider</th>
+                  <th>Location</th>
+                  <th>Notes</th>
+                  <th>Status</th>
+                  <th style="text-align:right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="incidents-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </main>
+    </div>
+  </div>
+
+  <!-- Log Incident Modal -->
+  <div class="modal-backdrop" id="modal-log-incident" role="dialog" aria-modal="true" aria-labelledby="inc-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 id="inc-modal-title">Log Lost Pass or Security Incident</h3>
+          <span class="fs-xs text-muted">Report lost QR pass, unauthorized vehicle, or overnight overstay</span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modal-log-incident" aria-label="Close">&times;</button>
+      </div>
+      <form id="form-log-incident">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="inc-type">Incident Category <span class="req">*</span></label>
+              <select id="inc-type" class="form-select">
+                <option value="Lost Digital Pass / Device">Lost Digital Pass / Device</option>
+                <option value="Overnight Overstay">Overnight Overstay</option>
+                <option value="Unauthorized Walkway Parking">Unauthorized Walkway Parking</option>
+                <option value="Duplicate Check-In Blocked">Duplicate Check-In Blocked</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inc-severity">Severity</label>
+              <select id="inc-severity" class="form-select">
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+                <option value="Low">Low</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inc-vehicle">Vehicle / Plate / Frame <span class="req">*</span></label>
+              <input type="text" id="inc-vehicle" class="form-control" placeholder="e.g. Yamaha R15 (Dhaka Metro-LA-...)" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inc-location">Zone / Gate / Slot <span class="req">*</span></label>
+              <input type="text" id="inc-location" class="form-control" placeholder="e.g. Zone B • B-014" required />
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="inc-notes">Incident Details <span class="req">*</span></label>
+              <textarea id="inc-notes" class="form-textarea" placeholder="Describe what happened and any verification steps taken..." required></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-log-incident">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Incident Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/state.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/components.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script src="../assets/js/pages/incidents.js"></script>
+</body>
+</html>

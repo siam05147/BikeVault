@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Users &amp; Roles — BikeVault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <link rel="stylesheet" href="../assets/css/base.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/pages.css" />
+</head>
+<body data-page="users" data-title="Users &amp; Role Management" data-breadcrumb="Administration">
+  <div id="app-shell" class="app-shell">
+    <div class="main-wrapper">
+      <main class="page-content">
+        <div class="page-header">
+          <div class="page-header-copy">
+            <h1>Users &amp; Role-Based Access</h1>
+            <p>Manage Student &amp; Faculty riders, Gate Attendant accounts, and Garage Administrators.</p>
+          </div>
+          <div class="page-header-actions">
+            <button type="button" class="btn btn-primary" id="btn-open-add-user" hidden style="display:none">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add User / Attendant
+            </button>
+          </div>
+        </div>
+
+        <article class="card">
+          <div class="card-header">
+            <div class="table-toolbar" style="width:100%;">
+              <div class="tab-bar" id="users-role-tabs">
+                <button type="button" class="tab-btn active" data-user-role="all">All Users</button>
+                <button type="button" class="tab-btn" data-user-role="Student Rider">Students</button>
+                <button type="button" class="tab-btn" data-user-role="Faculty Rider">Faculty</button>
+                <button type="button" class="tab-btn" data-user-role="Gate Attendant">Gate Attendants</button>
+                <button type="button" class="tab-btn" data-user-role="Garage Admin">Admins</button>
+              </div>
+              <div class="input-with-icon" style="width:240px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="users-search-input" class="form-control form-control-sm" placeholder="Search name, ID, email..." />
+              </div>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>User ID</th>
+                  <th>Name &amp; Email</th>
+                  <th>Role</th>
+                  <th>Department / Booth</th>
+                  <th>Vehicles</th>
+                  <th>Status</th>
+                  <th>Last Login</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add User Modal -->
+  <div class="modal-backdrop" id="modal-add-user" role="dialog" aria-modal="true" aria-labelledby="add-user-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 id="add-user-title">Provision Campus Account</h3>
+          <span class="fs-xs text-muted">Assign role-based access for BikeVault web &amp; gate booth</span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modal-add-user" aria-label="Close">&times;</button>
+      </div>
+      <form id="form-add-user">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="u-name">Full Name <span class="req">*</span></label>
+              <input type="text" id="u-name" class="form-control" placeholder="e.g. Tariqul Islam" maxlength="80" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="u-id">Staff / Student ID <span class="req">*</span></label>
+              <input type="text" id="u-id" class="form-control mono" placeholder="e.g. GATE-DEMO-03" maxlength="32" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="u-role">Role</label>
+              <select id="u-role" class="form-select">
+                <option value="Gate Attendant">Gate Attendant</option>
+                <option value="Student Rider">Student Rider</option>
+                <option value="Faculty Rider">Faculty Rider</option>
+                <option value="Garage Admin">Garage Admin</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="u-dept">Department / Gate Booth <span class="req">*</span></label>
+              <input type="text" id="u-dept" class="form-control" placeholder="e.g. South Gate Booth 3" maxlength="80" required />
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="u-email">Institutional Email <span class="req">*</span></label>
+              <input type="email" id="u-email" class="form-control" placeholder="name@university.example" maxlength="120" required />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-add-user">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/state.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/components.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script src="../assets/js/pages/users.js"></script>
+</body>
+</html>

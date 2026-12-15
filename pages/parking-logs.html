@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Parking Logs — BikeVault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <link rel="stylesheet" href="../assets/css/base.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/pages.css" />
+</head>
+<body data-page="parking-logs" data-title="Parking Logs &amp; Active Sessions" data-breadcrumb="Operations">
+  <div id="app-shell" class="app-shell">
+    <div class="main-wrapper">
+      <main class="page-content">
+        <div class="page-header">
+          <div class="page-header-copy">
+            <h1>Check-In &amp; Check-Out Parking Logs</h1>
+            <p>Auditable gate entry/exit history, currently parked vehicles, and overnight overstay tracking.</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="reports.html" class="btn btn-secondary">Export Audit Report</a>
+          </div>
+        </div>
+
+        <article class="card">
+          <div class="card-header">
+            <div class="table-toolbar" style="width:100%;">
+              <div class="tab-bar" id="logs-status-tabs">
+                <button type="button" class="tab-btn active" data-log-status="all">All Logs</button>
+                <button type="button" class="tab-btn" data-log-status="Active">Currently Parked</button>
+                <button type="button" class="tab-btn" data-log-status="Overstay">Overnight / Overstay</button>
+                <button type="button" class="tab-btn" data-log-status="Completed">Completed</button>
+              </div>
+              <div class="input-with-icon" style="width:260px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="logs-search-input" class="form-control form-control-sm" placeholder="Filter by slot, rider, plate..." />
+              </div>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table compact">
+              <thead>
+                <tr>
+                  <th>Log ID</th>
+                  <th>Rider</th>
+                  <th>Vehicle &amp; Plate / Frame</th>
+                  <th>Gate &amp; Slot</th>
+                  <th>Check-In</th>
+                  <th>Check-Out</th>
+                  <th>Duration</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="parking-logs-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </main>
+    </div>
+  </div>
+
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/state.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/components.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script src="../assets/js/pages/parking-logs.js"></script>
+</body>
+</html>

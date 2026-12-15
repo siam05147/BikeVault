@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Analytics, Alerts &amp; Reports — BikeVault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <link rel="stylesheet" href="../assets/css/base.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/pages.css" />
+</head>
+<body data-page="reports" data-title="Analytics &amp; PDF Reports" data-breadcrumb="Administration">
+  <div id="app-shell" class="app-shell">
+    <div class="main-wrapper">
+      <main class="page-content">
+        <div class="page-header no-print">
+          <div class="page-header-copy">
+            <h1>Analytics, Utilization &amp; Audit Reports</h1>
+            <p>Live daily &amp; monthly parking statistics, peak-hour analysis, zone utilization, and PDF/CSV exports.</p>
+          </div>
+          <div class="page-header-actions">
+            <button type="button" class="btn btn-secondary" id="btn-export-csv">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export CSV
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-print-report">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Print View
+            </button>
+            <button type="button" class="btn btn-primary" id="btn-export-pdf">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              Download PDF Report
+            </button>
+          </div>
+        </div>
+
+        <!-- Date & Zone Filter Bar -->
+        <section class="card no-print" aria-label="Report filters">
+          <div class="card-body" style="padding:14px 20px;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;">
+              <div class="form-group">
+                <label class="form-label fs-xs" for="report-month-select">Period Preset</label>
+                <select id="report-month-select" class="form-select form-select-sm" style="width:auto;">
+                  <option value="All Active (Nov–Dec 2026)">All Active (Nov–Dec 2026)</option>
+                  <option value="Today Only">Today Only</option>
+                  <option value="Last 7 Days">Last 7 Days</option>
+                  <option value="November 2026">November 2026</option>
+                  <option value="October 2026">October 2026</option>
+                  <option value="September 2026">September 2026</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label fs-xs" for="report-date-from">From Date</label>
+                <input type="date" id="report-date-from" class="form-control form-control-sm" value="2026-11-01" />
+              </div>
+              <div class="form-group">
+                <label class="form-label fs-xs" for="report-date-to">To Date</label>
+                <input type="date" id="report-date-to" class="form-control form-control-sm" value="2026-12-31" />
+              </div>
+              <div class="form-group">
+                <label class="form-label fs-xs" for="report-zone-filter">Garage Zone</label>
+                <select id="report-zone-filter" class="form-select form-select-sm" style="width:auto;">
+                  <option value="all">All Zones (150 Slots)</option>
+                  <option value="Zone A">Zone A: Bicycle Parking</option>
+                  <option value="Zone B">Zone B: Motorcycle Parking</option>
+                  <option value="Zone C">Zone C: Faculty &amp; Staff</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-report-filters">Reset Filters</button>
+          </div>
+        </section>
+
+        <!-- Printable Audit Sheet & Live KPIs -->
+        <article class="card">
+          <div class="report-letterhead">
+            <div>
+              <h2>BikeVault Campus Garage Analytics &amp; Audit Report</h2>
+              <p>Daffodil International University &bull; Campus Transport &amp; Security Office</p>
+            </div>
+            <div style="text-align:right;">
+              <div class="fw-600" id="report-period-label">All Active (Nov–Dec 2026)</div>
+              <div style="font-size:0.74rem;color:rgba(203,213,225,0.75);" id="report-generated-date"></div>
+            </div>
+          </div>
+
+          <div class="card-body" style="display:flex;flex-direction:column;gap:22px;">
+            <div class="grid-4">
+              <div style="padding:14px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-subtle);">
+                <div class="fs-xs text-muted">Daily Gate Check-Ins</div>
+                <div class="kpi-value" style="font-size:1.4rem;margin-top:4px;" id="rep-daily-checkins">184</div>
+                <div class="fs-xs text-success fw-600" style="margin-top:4px;" id="rep-daily-checkouts">62 check-outs today</div>
+              </div>
+              <div style="padding:14px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-subtle);">
+                <div class="fs-xs text-muted">Monthly / Period Check-Ins</div>
+                <div class="kpi-value" style="font-size:1.4rem;margin-top:4px;" id="rep-total-checkins">6,842</div>
+                <div class="fs-xs text-muted" style="margin-top:4px;" id="rep-filtered-logs-note">Based on live logs &amp; gate feed</div>
+              </div>
+              <div style="padding:14px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-subtle);">
+                <div class="fs-xs text-muted">Live Garage Utilization</div>
+                <div class="kpi-value" style="font-size:1.4rem;margin-top:4px;" id="rep-live-util">52.7%</div>
+                <div class="fs-xs text-muted" style="margin-top:4px;" id="rep-live-slots-sub">79 / 150 slots occupied</div>
+              </div>
+              <div style="padding:14px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-subtle);">
+                <div class="fs-xs text-muted">Security &amp; Overstay Flags</div>
+                <div class="kpi-value" style="font-size:1.4rem;margin-top:4px;" id="rep-security-flags">4</div>
+                <div class="fs-xs text-navy fw-600" style="margin-top:4px;" id="rep-security-breakdown">2 resolved &bull; 2 active</div>
+              </div>
+            </div>
+
+            <!-- Interactive Chart.js Grid -->
+            <div class="grid-2">
+              <div style="border:1px solid var(--border-color);border-radius:var(--radius-md);padding:16px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                  <div>
+                    <h3 style="font-size:0.95rem;">Daily Parking Statistics</h3>
+                    <span class="fs-xs text-muted">Weekly entry volume by vehicle type</span>
+                  </div>
+                  <span class="badge badge-navy">Daily</span>
+                </div>
+                <div class="chart-canvas-wrap compact">
+                  <canvas id="chart-report-daily" aria-label="Daily parking statistics chart"></canvas>
+                </div>
+              </div>
+
+              <div style="border:1px solid var(--border-color);border-radius:var(--radius-md);padding:16px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                  <div>
+                    <h3 style="font-size:0.95rem;">Peak-Hour Parking Analysis</h3>
+                    <span class="fs-xs text-muted" id="rep-peak-window-label">Peak rush: 09:00 AM (262 vehicles)</span>
+                  </div>
+                  <span class="badge badge-navy">Hourly</span>
+                </div>
+                <div class="chart-canvas-wrap compact">
+                  <canvas id="chart-report-peak" aria-label="Peak-hour parking analysis chart"></canvas>
+                </div>
+              </div>
+
+              <div style="border:1px solid var(--border-color);border-radius:var(--radius-md);padding:16px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                  <div>
+                    <h3 style="font-size:0.95rem;">Bicycle vs Motorcycle Usage</h3>
+                    <span class="fs-xs text-muted" id="rep-usage-sub">Live parked + registered fleet split</span>
+                  </div>
+                  <span class="badge badge-navy">Share</span>
+                </div>
+                <div class="chart-canvas-wrap compact">
+                  <canvas id="chart-report-usage" aria-label="Bicycle vs Motorcycle usage chart"></canvas>
+                </div>
+              </div>
+
+              <div style="border:1px solid var(--border-color);border-radius:var(--radius-md);padding:16px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                  <div>
+                    <h3 style="font-size:0.95rem;">Garage Zone Utilization</h3>
+                    <span class="fs-xs text-muted">Available vs Occupied vs Reserved vs Maintenance</span>
+                  </div>
+                  <span class="badge badge-navy">150 Slots</span>
+                </div>
+                <div class="chart-canvas-wrap compact">
+                  <canvas id="chart-report-zones" aria-label="Garage zone utilization chart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Zone-by-Zone Utilization Table -->
+            <div>
+              <h3 style="margin-bottom:10px;">Zone-by-Zone Utilization Summary</h3>
+              <div class="table-responsive" style="border:1px solid var(--border-color);border-radius:var(--radius-md);">
+                <table class="data-table compact">
+                  <thead>
+                    <tr>
+                      <th>Zone</th>
+                      <th>Category</th>
+                      <th>Capacity</th>
+                      <th>Available</th>
+                      <th>Occupied</th>
+                      <th>Reserved / Maint.</th>
+                      <th>Overstays</th>
+                    </tr>
+                  </thead>
+                  <tbody id="report-zones-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Filtered Parking & Incident Audit Log -->
+            <div class="grid-2">
+              <div>
+                <h3 style="margin-bottom:10px;">Filtered Parking Sessions (<span id="rep-logs-count">0</span>)</h3>
+                <div class="table-responsive" style="border:1px solid var(--border-color);border-radius:var(--radius-md);">
+                  <table class="data-table compact">
+                    <thead>
+                      <tr>
+                        <th>Log &amp; Slot</th>
+                        <th>Rider &amp; Vehicle</th>
+                        <th>Check-In</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="report-logs-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <h3 style="margin-bottom:10px;">Security &amp; Overstay Audit (<span id="rep-inc-count">0</span>)</h3>
+                <div class="table-responsive" style="border:1px solid var(--border-color);border-radius:var(--radius-md);">
+                  <table class="data-table compact">
+                    <thead>
+                      <tr>
+                        <th>ID &amp; Category</th>
+                        <th>Vehicle &amp; Location</th>
+                        <th>Reported</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="report-audit-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/state.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/components.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script src="../assets/js/pages/reports.js"></script>
+</body>
+</html>

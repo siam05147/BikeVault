@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>BikeVault — Register | Campus Bike &amp; Motorcycle Garage System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <link rel="stylesheet" href="../assets/css/base.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/pages.css" />
+</head>
+<body data-page="register">
+  <main class="auth-page">
+    <!-- Left Brand Panel (Deep Navy) -->
+    <section class="auth-brand-panel" aria-label="BikeVault registration overview">
+      <div class="auth-brand-top">
+        <a href="../index.html" class="brand-link" style="color:#fff;">
+          <div class="brand-mark">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <circle cx="12" cy="11" r="2.5"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">BikeVault</span>
+            <span class="brand-sub">Campus Garage OS</span>
+          </div>
+        </a>
+        <span class="auth-campus-tag">Daffodil International University</span>
+      </div>
+
+      <div class="auth-hero-copy">
+        <h1>Create Your Campus Rider Account.</h1>
+        <p>
+          Register once with your DIU Student or Faculty ID to manage your bicycles and motorcycles,
+          obtain verified QR digital parking passes, and check live campus garage space.
+        </p>
+
+        <div class="auth-feature-list">
+          <div class="auth-feature-item">
+            <div class="auth-feature-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>
+              </svg>
+            </div>
+            <div>
+              <strong>Role-Based Campus Access</strong>
+              <span>Accounts receive scoped access to Rider, Gate Attendant, or Admin portals.</span>
+            </div>
+          </div>
+
+          <div class="auth-feature-item">
+            <div class="auth-feature-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h7"/>
+              </svg>
+            </div>
+            <div>
+              <strong>Instant Portal Onboarding</strong>
+              <span>Sign up to start registering your two-wheeler and tracking campus parking history.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-brand-footer">
+        <span>Team Shadow Blitz &bull; Desktop &amp; Web Programming</span>
+        <span>Stage 3 &bull; Frontend Demo Auth</span>
+      </div>
+    </section>
+
+    <!-- Right Registration Card -->
+    <section class="auth-form-panel" aria-label="Account registration form">
+      <div class="auth-card" style="max-width:480px;">
+        <div class="auth-card-head">
+          <h2>Create BikeVault Account</h2>
+          <p>Register a Student or Faculty Rider account. Elevated staff roles must be provisioned by an administrator.</p>
+        </div>
+
+        <div id="reg-error-banner" class="alert-banner danger" style="display:none;margin-bottom:16px;">
+          <div class="alert-leading">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div id="reg-error-text" class="fs-sm fw-500"></div>
+          </div>
+        </div>
+
+        <form id="bv-register-page-form" novalidate>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label" for="reg-fullname">Full Name <span class="req">*</span></label>
+              <input type="text" id="reg-fullname" class="form-control" placeholder="e.g. Nadia Rahman" maxlength="80" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-userid">University ID <span class="req">*</span></label>
+              <input type="text" id="reg-userid" class="form-control mono" placeholder="e.g. STU-DEMO-08" maxlength="32" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-category">Rider Category</label>
+              <select id="reg-category" class="form-select">
+                <option value="Student">Student Rider</option>
+                <option value="Faculty">Faculty / Staff Rider</option>
+              </select>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label" for="reg-dept">Department / Office <span class="req">*</span></label>
+              <input type="text" id="reg-dept" class="form-control" placeholder="e.g. Software Engineering" maxlength="80" required />
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label" for="reg-email">Institutional Email <span class="req">*</span></label>
+              <input type="email" id="reg-email" class="form-control" placeholder="name@university.example" maxlength="120" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-password">Password <span class="req">*</span></label>
+              <input type="password" id="reg-password" class="form-control" placeholder="Min. 8 characters" minlength="8" maxlength="128" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-confirm">Confirm Password <span class="req">*</span></label>
+              <input type="password" id="reg-confirm" class="form-control" placeholder="Re-enter password" minlength="8" maxlength="128" required />
+            </div>
+
+            <div class="form-group full">
+              <span class="form-hint">
+                Prototype note: Accounts created here are saved in browser <code>localStorage</code> for demo testing only.
+              </span>
+            </div>
+
+            <div class="form-group full" style="margin-top:4px;">
+              <button type="submit" class="btn btn-primary btn-lg btn-block">
+                Create Account &amp; Enter Portal
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border-color);text-align:center;font-size:0.84rem;color:var(--gray-600);">
+          Already registered? <a href="../index.html" class="fw-600">Sign in to your account &rarr;</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/state.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/components.js"></script>
+  <script src="../assets/js/pages/register.js"></script>
+</body>
+</html>

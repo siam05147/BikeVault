@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Student / Rider Dashboard — BikeVault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <link rel="stylesheet" href="../assets/css/base.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/pages.css" />
+</head>
+<body data-page="student-dashboard" data-title="Rider Dashboard" data-breadcrumb="Student Portal">
+  <div id="app-shell" class="app-shell">
+    <div class="main-wrapper">
+      <main class="page-content">
+        <div class="page-header">
+          <div class="page-header-copy">
+            <h1 id="student-welcome-name">Welcome back, Rafiul Karim</h1>
+            <p>Campus ID <span class="mono fw-600" id="student-welcome-id">STU-DEMO-01</span> &bull; Manage your digital QR parking passes and check live campus garage space.</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="garage-zones.html" class="btn btn-secondary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/></svg>
+              Live Garage Map
+            </a>
+            <a href="vehicles.html" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Register Vehicle
+            </a>
+          </div>
+        </div>
+
+        <!-- Active Check-In Banner -->
+        <div class="alert-banner navy" id="student-active-banner">
+          <div class="alert-leading">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <div>
+              <div class="fw-600">Active Campus Parking Session: Slot <span class="mono">B-042</span> (Zone B — Student Motorcycle Bay)</div>
+              <div class="fs-xs" style="margin-top:2px;color:var(--navy-700);">
+                Suzuki Gixxer SF 155 (<span class="mono">DEMO-LA-39-4410</span>) checked in at Main Gate 1 at 08:42 AM. Present your QR pass to the gate attendant on exit.
+              </div>
+            </div>
+          </div>
+          <span class="badge badge-success"><span class="badge-dot"></span>Checked In</span>
+        </div>
+
+        <!-- Hero Split: QR Digital Pass + Live Zone Availability -->
+        <section class="grid-asym-1-2">
+          <!-- QR Digital Parking Pass Card -->
+          <article class="qr-pass-card">
+            <div class="qr-pass-top">
+              <div>
+                <span class="badge" style="background:rgba(255,255,255,0.14);color:#dbeafe;border:1px solid rgba(255,255,255,0.2);">
+                  Digital QR Parking Pass
+                </span>
+                <h2 style="color:#fff;margin-top:8px;font-size:1.15rem;" id="qr-pass-vehicle-title">Suzuki Gixxer SF 155</h2>
+              </div>
+              <select id="student-pass-select" class="qr-pass-select" aria-label="Select registered vehicle"></select>
+            </div>
+
+            <div class="qr-pass-body">
+              <div class="qr-box" id="student-qr-box"></div>
+              <div class="qr-pass-details">
+                <div class="qr-meta-grid">
+                  <div class="qr-meta-item">
+                    <span>Pass ID</span>
+                    <strong class="mono" id="qr-pass-id">BV-2026-0338</strong>
+                  </div>
+                  <div class="qr-meta-item">
+                    <span>Status</span>
+                    <strong id="qr-pass-status">Checked In (B-042)</strong>
+                  </div>
+                  <div class="qr-meta-item">
+                    <span>Vehicle Type</span>
+                    <strong id="qr-pass-type">Motorcycle</strong>
+                  </div>
+                  <div class="qr-meta-item">
+                    <span id="qr-pass-ident-label">License Plate</span>
+                    <strong class="mono" id="qr-pass-ident">DEMO-LA-39-4410</strong>
+                  </div>
+                  <div class="qr-meta-item">
+                    <span>Assigned Zone</span>
+                    <strong id="qr-pass-zone">Zone B</strong>
+                  </div>
+                  <div class="qr-meta-item">
+                    <span>Owner</span>
+                    <strong id="qr-pass-owner">Rafiul Karim</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap;position:relative;z-index:1;">
+              <button type="button" class="btn btn-sm" id="btn-enlarge-qr" style="background:#ffffff;color:var(--navy-900);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                Enlarge QR
+              </button>
+              <button type="button" class="btn btn-sm" id="btn-download-pass" style="background:rgba(255,255,255,0.16);color:#ffffff;border:1px solid rgba(255,255,255,0.24);">
+                Download PNG
+              </button>
+              <button type="button" class="btn btn-sm" id="btn-print-pass" style="background:rgba(255,255,255,0.16);color:#ffffff;border:1px solid rgba(255,255,255,0.24);">
+                Print Pass
+              </button>
+              <button type="button" class="btn btn-sm" id="btn-copy-pass" style="background:rgba(255,255,255,0.12);color:#ffffff;border:1px solid rgba(255,255,255,0.2);">
+                Copy Pass ID
+              </button>
+            </div>
+          </article>
+
+          <!-- Live Garage Zone Availability -->
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <h2 class="card-title">Live Campus Garage Availability</h2>
+                <span class="card-subtitle">Check open slots before arriving at campus gates</span>
+              </div>
+              <a href="garage-zones.html" class="btn btn-soft btn-sm">Interactive Slot Map &rarr;</a>
+            </div>
+            <div class="card-body">
+              <div class="grid-2" id="student-zone-cards"></div>
+            </div>
+          </article>
+        </section>
+
+        <!-- My Vehicles + Recent Parking History -->
+        <section class="grid-asym-1-2">
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <h2 class="card-title">My Registered Two-Wheelers</h2>
+                <span class="card-subtitle">Approved passes &amp; verification specs</span>
+              </div>
+              <a href="vehicles.html" class="btn btn-secondary btn-sm">Manage</a>
+            </div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:12px;" id="student-vehicles-list"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <h2 class="card-title">My Recent Parking History</h2>
+                <span class="card-subtitle">Gate entry/exit timestamps and assigned slots</span>
+              </div>
+              <a href="parking-logs.html" class="btn btn-ghost btn-sm">Full History</a>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table compact">
+                <thead>
+                  <tr>
+                    <th>Gate &amp; Slot</th>
+                    <th>Vehicle</th>
+                    <th>Session Window</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="student-history-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Enlarge QR Modal -->
+  <div class="modal-backdrop" id="modal-enlarge-qr" role="dialog" aria-modal="true" aria-labelledby="modal-qr-title">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-qr-title">Gate Scanner QR Pass</h3>
+          <span class="fs-xs text-muted">Show this code at Main Gate 1 or North Gate 2</span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modal-enlarge-qr" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;">
+        <div style="padding:16px;border:1px solid var(--border-color);border-radius:var(--radius-lg);background:#fff;" id="modal-qr-canvas"></div>
+        <div>
+          <div class="mono fw-700 fs-lg text-navy" id="modal-qr-passid">BV-2026-0338</div>
+          <div class="fs-sm text-muted" id="modal-qr-veh">Suzuki Gixxer SF 155 &bull; Dhaka Metro-LA-39-4410</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-modal-download-pass">Download PNG</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-modal-print-pass">Print Pass</button>
+        <button type="button" class="btn btn-primary btn-sm" data-close-modal="modal-enlarge-qr">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/state.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/qr.js"></script>
+  <script src="../assets/js/components.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script src="../assets/js/pages/student-dashboard.js"></script>
+</body>
+</html>

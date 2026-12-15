@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Live Garage Slot Map — BikeVault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <link rel="stylesheet" href="../assets/css/base.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/pages.css" />
+</head>
+<body data-page="garage-zones" data-title="Live Garage Slot Management" data-breadcrumb="Garage Operations">
+  <div id="app-shell" class="app-shell">
+    <div class="main-wrapper">
+      <main class="page-content">
+        <div class="page-header">
+          <div class="page-header-copy">
+            <h1>Live Garage Zone &amp; Slot Map</h1>
+            <p>Interactive 150-slot campus garage map across Bicycle Parking (Zone A), Motorcycle Parking (Zone B), and Faculty &amp; Staff Parking (Zone C).</p>
+          </div>
+          <div class="page-header-actions">
+            <div class="slot-legend" aria-label="Slot color legend">
+              <span class="slot-legend-chip"><span class="slot-swatch available"></span>Available</span>
+              <span class="slot-legend-chip"><span class="slot-swatch occupied"></span>Occupied</span>
+              <span class="slot-legend-chip"><span class="slot-swatch reserved"></span>Reserved</span>
+              <span class="slot-legend-chip"><span class="slot-swatch maintenance"></span>Maintenance</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overall Live Totals Bar -->
+        <section class="grid-4" id="overall-slot-kpis" aria-label="Live slot totals"></section>
+
+        <!-- 3 Zone Summary Cards (50 + 70 + 30) -->
+        <section class="grid-3" id="zones-summary-grid" aria-label="Parking zone cards"></section>
+
+        <!-- Interactive Slot Map + Slot Details & Session Inspector -->
+        <section class="grid-asym-2-1">
+          <article class="card">
+            <div class="card-header">
+              <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px;flex-wrap:wrap;">
+                <div class="tab-bar" id="zone-tabs"></div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <select id="slot-vehicle-filter" class="form-select form-select-sm" style="width:auto;" aria-label="Filter by vehicle type">
+                    <option value="all">All Vehicle Types</option>
+                    <option value="Bicycle">Bicycle</option>
+                    <option value="Motorcycle">Motorcycle</option>
+                  </select>
+                  <select id="slot-status-filter" class="form-select form-select-sm" style="width:auto;" aria-label="Filter slots by status">
+                    <option value="all">All Slot States</option>
+                    <option value="available">Available (Green)</option>
+                    <option value="occupied">Occupied (Red)</option>
+                    <option value="reserved">Reserved (Orange)</option>
+                    <option value="maintenance">Maintenance (Gray)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+                <span class="fs-sm fw-600 text-navy" id="map-showing-summary">Showing 150 of 150 slots</span>
+                <span class="fs-xs text-muted">Click any slot tile to view connected parking session details or update status</span>
+              </div>
+              <div class="garage-map-sections" id="interactive-slot-grid"></div>
+            </div>
+          </article>
+
+          <article class="card" style="align-self:start;position:sticky;top:88px;">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <h2 class="card-title">Slot Details &amp; Session</h2>
+                <span class="card-subtitle">Live slot status and linked parking session</span>
+              </div>
+              <span id="inspector-badge"></span>
+            </div>
+            <div class="card-body" id="slot-inspector-body"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/state.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/components.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script src="../assets/js/pages/garage-zones.js"></script>
+</body>
+</html>

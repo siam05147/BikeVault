@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Gate Attendant Dashboard — BikeVault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <link rel="stylesheet" href="../assets/css/base.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/pages.css" />
+</head>
+<body data-page="attendant-dashboard" data-title="Gate Attendant Console" data-breadcrumb="Gate Booth 1">
+  <div id="app-shell" class="app-shell">
+    <div class="main-wrapper">
+      <main class="page-content">
+        <div class="page-header">
+          <div class="page-header-copy">
+            <h1>Gate Check-In &amp; Exit Verification</h1>
+            <p>Scan QR passes via camera or image upload, verify rider &amp; vehicle credentials, assign open slots, and manage active sessions.</p>
+          </div>
+          <div class="page-header-actions">
+            <span class="badge badge-success" style="padding:7px 12px;font-size:0.78rem;">
+              <span class="badge-dot"></span>Main Gate Booth 1 Online
+            </span>
+            <a href="garage-zones.html" class="btn btn-secondary">Live Slot Map</a>
+            <a href="incidents.html" class="btn btn-secondary">Log Incident</a>
+          </div>
+        </div>
+
+        <!-- Scanner / Camera / QR Image Upload / Manual Pass Lookup -->
+        <section class="gate-scanner-card" aria-label="QR Pass Scanner">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div>
+              <h2 style="color:#ffffff;font-size:1.1rem;">Rapid QR Pass &amp; Plate Scanner</h2>
+              <p style="color:rgba(203,213,225,0.82);font-size:0.82rem;margin-top:3px;">
+                Use live camera scanning, upload a QR pass image, or enter a Pass ID / DIU ID / License Plate manually.
+              </p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="btn-toggle-camera" style="background:rgba(255,255,255,0.16);color:#ffffff;border:1px solid rgba(255,255,255,0.28);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                Camera Scanner
+              </button>
+              <button type="button" class="btn btn-sm" id="btn-upload-qr" style="background:rgba(255,255,255,0.16);color:#ffffff;border:1px solid rgba(255,255,255,0.28);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Upload QR Image
+              </button>
+              <input type="file" id="gate-qr-upload" accept="image/*" style="display:none;" aria-label="Upload QR pass image" />
+            </div>
+          </div>
+
+          <form id="gate-scan-form" class="gate-scanner-row">
+            <input
+              type="text"
+              id="gate-scan-input"
+              class="gate-scanner-input"
+              placeholder="Scan QR or enter Pass ID (e.g. BV-2026-0350, BV-2026-0338)..."
+              value="BV-2026-0350"
+              aria-label="QR Pass ID or Plate Number"
+            />
+            <button type="submit" class="btn btn-lg" style="background:#ffffff;color:var(--navy-900);padding:0 22px;">
+              Verify Pass
+            </button>
+          </form>
+
+          <!-- Collapsible Live Camera Panel -->
+          <div class="gate-camera-panel" id="gate-camera-panel">
+            <div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+              <div class="gate-camera-viewport" id="gate-camera-box">
+                <video id="gate-camera-video" playsinline muted></video>
+                <div class="gate-camera-reticle"></div>
+              </div>
+              <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:10px;">
+                <div class="fw-600" style="color:#ffffff;">Live Browser Camera QR Scanner</div>
+                <p id="gate-camera-status" style="font-size:0.8125rem;color:rgba(203,213,225,0.85);">
+                  Initializing camera feed... Point a BikeVault QR Pass at the reticle.
+                </p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm" id="btn-stop-camera" style="background:#ffffff;color:var(--navy-900);">Close Camera</button>
+                  <button type="button" class="btn btn-sm" id="btn-camera-fallback-upload" style="background:rgba(255,255,255,0.14);color:#ffffff;border:1px solid rgba(255,255,255,0.25);">Upload QR Image Instead</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Uploaded QR Image Decode Status -->
+          <div id="gate-upload-status" style="display:none;margin-top:12px;padding:10px 12px;border-radius:var(--radius-md);background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);align-items:center;gap:12px;">
+            <img id="gate-upload-thumb" style="width:42px;height:42px;object-fit:cover;border-radius:6px;background:#fff;" alt="Uploaded QR pass thumbnail" />
+            <div style="flex:1;min-width:0;">
+              <div class="fw-600 fs-sm" id="gate-upload-title" style="color:#ffffff;"></div>
+              <div class="fs-xs" id="gate-upload-meta" style="color:rgba(203,213,225,0.82);"></div>
+            </div>
+          </div>
+
+          <div class="quick-scan-chips">
+            <span style="font-size:0.74rem;color:rgba(203,213,225,0.75);">Test Scans:</span>
+            <button type="button" class="quick-scan-chip" data-sample-scan="BV-2026-0350">Valid Entry (BV-2026-0350)</button>
+            <button type="button" class="quick-scan-chip" data-sample-scan="BV-2026-0338">Exit Check (BV-2026-0338)</button>
+            <button type="button" class="quick-scan-chip" data-sample-scan="BV-2026-0482">Overstay Alert (BV-2026-0482)</button>
+            <button type="button" class="quick-scan-chip" data-sample-scan="PENDING-901">Pending Pass (PENDING-901)</button>
+          </div>
+        </section>
+
+        <!-- Gate KPIs -->
+        <section class="grid-4">
+          <article class="kpi-card">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Today's Check-Ins</div>
+                <div class="kpi-value" id="gate-checkins-count">184</div>
+              </div>
+              <div class="kpi-icon success">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              </div>
+            </div>
+            <div class="kpi-meta"><span>Gate 1 + Gate 2</span><span class="text-success fw-600">Synced</span></div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Today's Check-Outs</div>
+                <div class="kpi-value" id="gate-checkouts-count">62</div>
+              </div>
+              <div class="kpi-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              </div>
+            </div>
+            <div class="kpi-meta"><span>Auto slot release</span><span>100%</span></div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Open Motorcycle Bays</div>
+                <div class="kpi-value" id="gate-open-moto">22</div>
+              </div>
+              <div class="kpi-icon warning">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              </div>
+            </div>
+            <div class="kpi-meta"><span id="gate-moto-meta">Zone B (42/70)</span><span class="badge badge-navy" id="gate-moto-badge">Available</span></div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Open Bicycle Racks</div>
+                <div class="kpi-value" id="gate-open-bike">23</div>
+              </div>
+              <div class="kpi-icon success">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h3"/></svg>
+              </div>
+            </div>
+            <div class="kpi-meta"><span id="gate-bike-meta">Zone A (23/50)</span><span class="badge badge-success">Available</span></div>
+          </article>
+        </section>
+
+        <!-- Verification Console + Live Feed -->
+        <section class="grid-asym-2-1">
+          <!-- Left: Verification Detail Card -->
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <h2 class="card-title">Owner &amp; Vehicle Verification Card</h2>
+                <span class="card-subtitle">Validate pass, confirm rider identity &amp; plate, and assign or release slots</span>
+              </div>
+              <span id="verify-status-pill"></span>
+            </div>
+            <div class="card-body" id="gate-verify-panel"></div>
+          </article>
+
+          <!-- Right: Live Gate Activity & Overstay Watchlist -->
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <h2 class="card-title">Live Gate Activity Feed</h2>
+                <span class="card-subtitle">Recent verified entries &amp; exits</span>
+              </div>
+              <a href="parking-logs.html" class="btn btn-ghost btn-sm">All Logs</a>
+            </div>
+            <div class="card-body">
+              <div class="feed-list" id="gate-activity-feed"></div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Active Parking Session Management -->
+        <section class="card" aria-label="Active parking session management">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h2 class="card-title">Active Parking Sessions</h2>
+              <span class="card-subtitle">Currently parked vehicles inside campus zones — inspect pass or check out to release slot</span>
+            </div>
+            <div class="input-with-icon" style="width:240px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="gate-session-search" class="form-control form-control-sm" placeholder="Filter active sessions..." />
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table compact">
+              <thead>
+                <tr>
+                  <th>Session &amp; Pass ID</th>
+                  <th>Rider</th>
+                  <th>Vehicle &amp; Plate / Frame</th>
+                  <th>Slot &amp; Zone</th>
+                  <th>Check-In</th>
+                  <th>Status</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="gate-active-sessions-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/state.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/components.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script src="../assets/js/pages/attendant-dashboard.js"></script>
+</body>
+</html>

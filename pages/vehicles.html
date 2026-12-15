@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Vehicles &amp; QR Passes — BikeVault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <link rel="stylesheet" href="../assets/css/base.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/pages.css" />
+</head>
+<body data-page="vehicles" data-title="Vehicle Registry &amp; Passes" data-breadcrumb="Vehicles">
+  <div id="app-shell" class="app-shell">
+    <div class="main-wrapper">
+      <main class="page-content">
+        <div class="page-header">
+          <div class="page-header-copy">
+            <h1 id="veh-page-heading">Vehicle Registry &amp; QR Pass Queue</h1>
+            <p id="veh-page-sub">Register campus bicycles or motorcycles, review pending rider passes, and inspect QR credentials.</p>
+          </div>
+          <div class="page-header-actions">
+            <button type="button" class="btn btn-primary" id="btn-open-register-vehicle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Register Vehicle
+            </button>
+          </div>
+        </div>
+
+        <article class="card">
+          <div class="card-header">
+            <div class="table-toolbar" style="width:100%;">
+              <div class="table-filters">
+                <div class="tab-bar" id="veh-status-tabs">
+                  <button type="button" class="tab-btn active" data-veh-status="all">All Vehicles</button>
+                  <button type="button" class="tab-btn" data-veh-status="Approved">Approved</button>
+                  <button type="button" class="tab-btn" data-veh-status="Pending">Pending Approval</button>
+                  <button type="button" class="tab-btn" data-veh-status="Rejected">Rejected</button>
+                </div>
+                <select id="veh-type-filter" class="form-select form-select-sm" style="width:auto;" aria-label="Filter by vehicle type">
+                  <option value="all">All Types</option>
+                  <option value="Motorcycle">Motorcycles</option>
+                  <option value="Bicycle">Bicycles</option>
+                </select>
+              </div>
+              <div class="input-with-icon" style="width:260px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="veh-search-input" class="form-control form-control-sm" placeholder="Search rider, plate, frame, pass..." />
+              </div>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Pass ID</th>
+                  <th>Rider &amp; DIU ID</th>
+                  <th>Vehicle</th>
+                  <th>Plate / Frame Serial</th>
+                  <th>Zone &amp; Slot</th>
+                  <th>Approval</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="vehicles-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </main>
+    </div>
+  </div>
+
+  <!-- Register Vehicle Modal -->
+  <div class="modal-backdrop" id="modal-register-vehicle" role="dialog" aria-modal="true" aria-labelledby="reg-veh-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 id="reg-veh-title">Register Two-Wheeler</h3>
+          <span class="fs-xs text-muted">Complete personal info, vehicle specs, and verification photo for your QR pass</span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modal-register-vehicle" aria-label="Close">&times;</button>
+      </div>
+      <form id="form-register-vehicle">
+        <div class="modal-body">
+          <div class="form-grid">
+            <!-- Student / Personal Information -->
+            <div class="form-group full" style="padding-bottom:4px;border-bottom:1px solid var(--border-color);">
+              <span class="fs-xs fw-700 text-navy" style="text-transform:uppercase;letter-spacing:0.05em;">1. Student / Personal Information</span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="v-owner-id">Student / Faculty ID <span class="req">*</span></label>
+              <input type="text" id="v-owner-id" class="form-control mono" placeholder="e.g. STU-DEMO-01" maxlength="32" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="v-owner-name">Full Name <span class="req">*</span></label>
+              <input type="text" id="v-owner-name" class="form-control" placeholder="e.g. Rafiul Karim" maxlength="80" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="v-owner-dept">Department <span class="req">*</span></label>
+              <input type="text" id="v-owner-dept" class="form-control" placeholder="e.g. Software Engineering" maxlength="80" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="v-owner-phone">Contact Phone <span class="req">*</span></label>
+              <input type="tel" id="v-owner-phone" class="form-control mono" placeholder="01000-000000" maxlength="20" required />
+            </div>
+
+            <!-- Vehicle Information -->
+            <div class="form-group full" style="margin-top:6px;padding-bottom:4px;border-bottom:1px solid var(--border-color);">
+              <span class="fs-xs fw-700 text-navy" style="text-transform:uppercase;letter-spacing:0.05em;">2. Vehicle Details &amp; Photo</span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="v-type">Vehicle Type <span class="req">*</span></label>
+              <select id="v-type" class="form-select">
+                <option value="Motorcycle">Motorcycle</option>
+                <option value="Bicycle">Bicycle</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="v-zone">Preferred Garage Zone</label>
+              <select id="v-zone" class="form-select">
+                <option value="Zone B">Zone B (Motorcycle Parking)</option>
+                <option value="Zone A">Zone A (Bicycle Parking)</option>
+                <option value="Zone C">Zone C (Faculty &amp; Staff Parking)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="v-brand">Brand <span class="req">*</span></label>
+              <input type="text" id="v-brand" class="form-control" placeholder="e.g. Yamaha, Suzuki, Duranta" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="v-model">Model <span class="req">*</span></label>
+              <input type="text" id="v-model" class="form-control" placeholder="e.g. R15 V4, Alloy MTB" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="v-color">Color <span class="req">*</span></label>
+              <input type="text" id="v-color" class="form-control" placeholder="e.g. Matte Navy Blue" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="v-identifier" id="v-ident-label">License Plate No. <span class="req">*</span></label>
+              <input type="text" id="v-identifier" class="form-control mono" placeholder="Dhaka Metro-LA-XX-XXXX" required />
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="v-photo">Vehicle Photo Upload (Preview &amp; Gate Verification)</label>
+              <div class="photo-upload-box">
+                <input type="file" id="v-photo" class="form-control" accept="image/*" style="padding-top:7px;" />
+                <div class="photo-preview-row" id="v-photo-preview-wrap" style="display:none;">
+                  <img id="v-photo-preview-img" class="photo-preview-img" alt="Uploaded vehicle preview" />
+                  <div style="flex:1;min-width:0;">
+                    <div class="fw-600 fs-sm" id="v-photo-filename" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+                    <div class="fs-xs text-muted">Saved locally for gate attendant photo verification.</div>
+                  </div>
+                  <button type="button" class="btn btn-ghost btn-sm" id="v-photo-clear">Remove</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-register-vehicle">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Registration</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Inspect / Download / Print QR Modal -->
+  <div class="modal-backdrop" id="modal-view-qr" role="dialog" aria-modal="true" aria-labelledby="view-qr-title">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <div>
+          <h3 id="view-qr-title">Vehicle QR Parking Pass</h3>
+          <span class="fs-xs text-muted">Verified Campus Two-Wheeler Credential</span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modal-view-qr" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <div id="view-qr-svg" style="padding:14px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:#fff;"></div>
+        <div class="mono fw-700 text-navy fs-lg" id="view-qr-pass"></div>
+        <div class="fs-sm text-muted" id="view-qr-meta"></div>
+        <div id="view-qr-photo-wrap" style="display:none;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--gray-50);width:100%;">
+          <img id="view-qr-photo" class="veh-thumb" alt="Vehicle photo" />
+          <span class="fs-xs text-muted" style="text-align:left;">Registered vehicle verification photo attached.</span>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-veh-download-qr">Download PNG</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-veh-print-qr">Print Pass</button>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" data-close-modal="modal-view-qr">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Reject Reason Modal -->
+  <div class="modal-backdrop" id="modal-reject-vehicle" role="dialog" aria-modal="true" aria-labelledby="reject-veh-title">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <div>
+          <h3 id="reject-veh-title">Reject Vehicle Registration</h3>
+          <span class="fs-xs text-muted" id="reject-veh-subtitle">Provide a clear reason for the rider</span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modal-reject-vehicle" aria-label="Close">&times;</button>
+      </div>
+      <form id="form-reject-vehicle">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="reject-reason-input">Rejection Reason</label>
+            <textarea id="reject-reason-input" class="form-textarea" placeholder="e.g. License plate number does not match vehicle photo." required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-close-modal="modal-reject-vehicle">Cancel</button>
+          <button type="submit" class="btn btn-danger-outline btn-sm">Confirm Rejection</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/state.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/qr.js"></script>
+  <script src="../assets/js/components.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script src="../assets/js/pages/vehicles.js"></script>
+</body>
+</html>

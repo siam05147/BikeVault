@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Admin Dashboard — BikeVault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <link rel="stylesheet" href="../assets/css/base.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/pages.css" />
+</head>
+<body data-page="admin-dashboard" data-title="Admin Dashboard" data-breadcrumb="Overview">
+  <div id="app-shell" class="app-shell">
+    <div class="main-wrapper">
+      <main class="page-content">
+        <div class="page-header">
+          <div class="page-header-copy">
+            <h1>Campus Garage Command Center</h1>
+            <p>Real-time slot availability, daily entry trends, bicycle vs. motorcycle analytics, and gate activity.</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="garage-zones.html" class="btn btn-secondary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/></svg>
+              Live Slot Map
+            </a>
+            <a href="reports.html" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export Monthly PDF
+            </a>
+          </div>
+        </div>
+
+        <!-- 1. Admin Dashboard Statistics Cards -->
+        <section class="grid-4" aria-label="Garage KPIs">
+          <article class="kpi-card">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Occupied Parking Slots</div>
+                <div class="kpi-value" id="kpi-occupied-value">312 / 420</div>
+              </div>
+              <div class="kpi-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg>
+              </div>
+            </div>
+            <div class="kpi-meta">
+              <span class="badge badge-navy" id="kpi-utilization-badge">74.3% Utilized</span>
+              <span id="kpi-veh-breakdown">198 Moto &bull; 114 Bike</span>
+            </div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Available Open Slots</div>
+                <div class="kpi-value" id="kpi-available-value">108</div>
+              </div>
+              <div class="kpi-icon success">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              </div>
+            </div>
+            <div class="kpi-meta">
+              <span class="badge badge-success" id="kpi-available-pct">25.7% Free</span>
+              <a href="garage-zones.html" class="fw-600">View zones &rarr;</a>
+            </div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Pending Pass Approvals</div>
+                <div class="kpi-value" id="kpi-pending-count">3</div>
+              </div>
+              <div class="kpi-icon warning">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+            </div>
+            <div class="kpi-meta">
+              <span class="badge badge-warning">Review Queue</span>
+              <a href="vehicles.html" class="fw-600">Open queue &rarr;</a>
+            </div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Overstay &amp; Security Alerts</div>
+                <div class="kpi-value" id="kpi-alerts-count">2</div>
+              </div>
+              <div class="kpi-icon danger">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </div>
+            </div>
+            <div class="kpi-meta">
+              <span class="badge badge-danger">1 Overnight &gt;18h</span>
+              <a href="incidents.html" class="fw-600">Resolve &rarr;</a>
+            </div>
+          </article>
+        </section>
+
+        <!-- 2. Chart.js Analytics Row: Daily Vehicle Entry Chart + Bicycle vs Motorcycle Chart -->
+        <section class="grid-2" aria-label="Vehicle Entry and Type Charts">
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <h2 class="card-title">Daily Vehicle Entry Chart</h2>
+                <span class="card-subtitle" id="daily-chart-subtitle">7-day campus gate entry volume (Motorcycles vs Bicycles)</span>
+              </div>
+              <select id="admin-chart-day" class="form-select form-select-sm" style="width:auto;" aria-label="Select entry chart timeframe">
+                <option value="daily">Daily (This Week)</option>
+                <option value="hourly">Hourly Rush (Today)</option>
+              </select>
+            </div>
+            <div class="card-body">
+              <div class="chart-canvas-wrap">
+                <canvas id="chart-daily-entries" aria-label="Daily vehicle entry chart"></canvas>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <h2 class="card-title">Bicycle vs Motorcycle Breakdown</h2>
+                <span class="card-subtitle" id="bike-moto-subtitle">Active campus two-wheeler distribution across zones</span>
+              </div>
+              <select id="admin-split-mode" class="form-select form-select-sm" style="width:auto;" aria-label="Select bicycle vs motorcycle view">
+                <option value="doughnut">Overall Share (%)</option>
+                <option value="zones">By Garage Zone</option>
+              </select>
+            </div>
+            <div class="card-body">
+              <div class="chart-canvas-wrap">
+                <canvas id="chart-bike-vs-moto" aria-label="Bicycle vs Motorcycle chart"></canvas>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- 3. Available & Occupied Parking Statistics + Zone Breakdown -->
+        <section class="grid-asym-1-2" aria-label="Available and Occupied Parking Statistics">
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <h2 class="card-title">Available vs Occupied Slots</h2>
+                <span class="card-subtitle">Campus-wide garage capacity split</span>
+              </div>
+              <span class="badge badge-navy" id="avail-occ-ratio-badge">74.3% Full</span>
+            </div>
+            <div class="card-body">
+              <div class="occupancy-summary-row">
+                <div class="occupancy-stat-pill">
+                  <span>Total Capacity</span>
+                  <strong id="stat-total-slots">420</strong>
+                </div>
+                <div class="occupancy-stat-pill">
+                  <span>Occupied</span>
+                  <strong id="stat-occupied-slots" class="text-navy">312</strong>
+                </div>
+                <div class="occupancy-stat-pill">
+                  <span>Available</span>
+                  <strong id="stat-available-slots" class="text-success">108</strong>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap compact">
+                <canvas id="chart-availability-donut" aria-label="Available vs Occupied parking chart"></canvas>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <h2 class="card-title">Zone Capacity Status</h2>
+                <span class="card-subtitle">Live Available &amp; Occupied counts across separated bike, moto &amp; faculty areas</span>
+              </div>
+              <a href="garage-zones.html" class="btn btn-soft btn-sm">Inspect Map &rarr;</a>
+            </div>
+            <div class="card-body">
+              <div class="zone-list" id="admin-zone-bars"></div>
+            </div>
+          </article>
+        </section>
+
+        <!-- 4. Recent Parking Activity Table -->
+        <section class="card" aria-label="Recent parking activity">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h2 class="card-title">Recent Parking Activity</h2>
+              <span class="card-subtitle">Latest gate check-ins, check-outs, and active overstay sessions</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div class="tab-bar" id="admin-activity-tabs">
+                <button type="button" class="tab-btn active" data-activity-filter="all">All</button>
+                <button type="button" class="tab-btn" data-activity-filter="Active">Active</button>
+                <button type="button" class="tab-btn" data-activity-filter="Overstay">Overstay</button>
+                <button type="button" class="tab-btn" data-activity-filter="Completed">Completed</button>
+              </div>
+              <a href="parking-logs.html" class="btn btn-secondary btn-sm">View All Logs</a>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table compact">
+              <thead>
+                <tr>
+                  <th>Log ID</th>
+                  <th>Rider</th>
+                  <th>Vehicle &amp; Plate / Frame</th>
+                  <th>Gate &amp; Slot</th>
+                  <th>Check-In / Out</th>
+                  <th>Duration</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="admin-recent-activity-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 5. Pending Approvals + Alerts -->
+        <section class="grid-asym-2-1">
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <h2 class="card-title">Pending Vehicle &amp; QR Pass Approvals</h2>
+                <span class="card-subtitle">Verify registration details before issuing digital passes</span>
+              </div>
+              <a href="vehicles.html" class="btn btn-secondary btn-sm">View All Vehicles</a>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table compact">
+                <thead>
+                  <tr>
+                    <th>Rider</th>
+                    <th>Vehicle &amp; Plate / Frame</th>
+                    <th>Zone</th>
+                    <th style="text-align:right;">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-pending-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <h2 class="card-title">Overstay &amp; Gate Alerts</h2>
+                <span class="card-subtitle">Automated capacity &amp; curfew triggers</span>
+              </div>
+              <a href="incidents.html" class="btn btn-ghost btn-sm">All Logs</a>
+            </div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:12px;" id="admin-alerts-feed"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/state.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/components.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script src="../assets/js/pages/admin-dashboard.js"></script>
+</body>
+</html>
